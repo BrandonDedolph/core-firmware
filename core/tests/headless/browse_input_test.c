@@ -35,7 +35,7 @@
 
 #include "headless.h"
 #include "hl_screen.h"
-#include "app/nav.h"                /* scr_cur, g_scr, g_scr_n               */
+#include "app/nav.h"                /* scr_cur, scr_at, scr_depth               */
 #include "app/lists.h"              /* g_main_sel, g_music_sel, MU_*         */
 #include "app/library.h"            /* g_albums                              */
 #include "app/albums.h"             /* g_albumview, g_br_*, g_det_*, depth   */
@@ -100,7 +100,7 @@ static int log_has_since(size_t from, const char *s)
 
 static int top_is(screen_t below, screen_t top)
 {
-    return g_scr_n >= 2 && scr_cur() == top && g_scr[g_scr_n - 2] == below;
+    return scr_depth() >= 2 && scr_cur() == top && scr_at(scr_depth() - 2) == below;
 }
 
 static int copy_disk(const char *src, const char *dst)
@@ -250,7 +250,7 @@ static void search_back(void)
 
 static void to_playlists(void)
 {
-    for (int i = 0; i < 6 && g_scr_n > 1; i++) tap(HL_BTN_MENU, 400);
+    for (int i = 0; i < 6 && scr_depth() > 1; i++) tap(HL_BTN_MENU, 400);
     tap(HL_BTN_SELECT, 500);                          /* main menu -> Music */
     wheel(MU_PLAYLISTS - g_music_sel);
     tap(HL_BTN_SELECT, 300);
@@ -375,7 +375,7 @@ int main(int argc, char **argv)
     CHECK("boot: the Music menu", top_is(SCR_MENU, SCR_MUSIC));
     browser_accumulators();
     search_back();
-    for (int i = 0; i < 6 && g_scr_n > 1; i++) tap(HL_BTN_MENU, 400);
+    for (int i = 0; i < 6 && scr_depth() > 1; i++) tap(HL_BTN_MENU, 400);
     otg();
     playlist_delete();
 

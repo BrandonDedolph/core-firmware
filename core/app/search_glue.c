@@ -216,11 +216,8 @@ static int search_play_song(fat32_t *fs, const search_hit_t *h)
     if (!sg->file_clus) {
         return 0;                       /* greyed: nothing on the disk to play */
     }
-    for (int i = 0; i < g_scr_n; i++) {
-        if (g_scr[i] == SCR_BROWSER) {
-            uart_puts("core: search play under a browser, tracklist lost\n");
-            break;
-        }
+    if (scr_on_stack(SCR_BROWSER)) {
+        uart_puts("core: search play under a browser, tracklist lost\n");
     }
     int saved_depth = g_dir_depth;
     g_dir_depth = 1;                /* browse_collect lists FILES at depth 1 */

@@ -5,9 +5,9 @@
  * "core: ui" stats line. Moved verbatim out of kernel/main.c. Since phase 3
  * also run_ui's render pass, render_tick.
  *
- * The counters, g_present_cost_us and g_lp are plain extern data for now
- * (phase 2 of the split): run_ui's paint path updates the counters,
- * invalidates g_lp and marks its rows when a cover lands.
+ * The counters and g_present_cost_us are plain extern data for now (phase 2
+ * of the split): run_ui's paint path updates them. The list-paint cache is
+ * private to paint.c; list_paint_mark_rows() is the way in.
  */
 
 #ifndef CORE_APP_PAINT_H
@@ -46,13 +46,15 @@ extern uint32_t g_ui_full, g_ui_partial;
 extern uint32_t g_ui_art_reads;
 extern uint32_t g_ui_art_max_us;
 extern uint32_t g_ui_art_held;
-extern list_paint_t g_lp;
 
 void ui_stats_emit(void);
 void ui_present_damage(void);
 uint32_t present_gap_us(void);
 int list_view_current(list_view_t *v);
 void list_paint_note(void);
+/* A cover landed in these rows (bit r = row r): the next partial repaint
+ * draws them. */
+void list_paint_mark_rows(uint32_t rows);
 int list_repaint_partial(void);
 void paint_current_screen(void);
 void render_tick(ui_loop_t *L);

@@ -222,7 +222,7 @@ play_tap_t play_tap_start(fat32_t *fs)
  * with no long action behind it would be latency for nothing. The recorded row is what acts: the thumb rocks the
  * wheel during a 450 ms hold, and the row you pressed is the row you meant.
  * The press is dropped if the screen changes, the list is rebuilt
- * (g_list_epoch) or Hold engages under the finger.
+ * (list_epoch) or Hold engages under the finger.
  *
  * The cost is that a tap now acts on RELEASE — the original iPod's behaviour,
  * and the same rule Now Playing's SELECT has always used.
@@ -250,7 +250,7 @@ void rowsel_arm(int sel, keyhold_t *k, uint32_t now_us)
     g_rowsel.scr     = (int)scr_cur();
     g_rowsel.sub     = rowsel_sub();
     g_rowsel.sel     = sel;
-    g_rowsel.epoch   = g_list_epoch;
+    g_rowsel.epoch   = list_epoch();
     /* Fed here so the press is timed from the EVENT's own tick: the latch can
      * be a pass ahead of clickwheel_buttons(), and a tap short enough to be
      * over before the live sampler sees it would otherwise never be reported

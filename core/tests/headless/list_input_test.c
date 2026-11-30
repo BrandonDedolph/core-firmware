@@ -42,7 +42,7 @@
 #include "headless.h"
 #include "hl_screen.h"
 #include "player/player.h"          /* read-only, while the firmware is frozen */
-#include "app/nav.h"                /* scr_cur, g_scr, g_scr_n               */
+#include "app/nav.h"                /* scr_cur, scr_at, scr_depth               */
 #include "app/lists.h"              /* the cursors, MM_*, MU_*               */
 #include "app/library.h"            /* g_artists, g_genres, g_songview       */
 #include "app/albums.h"             /* g_artist_filter                       */
@@ -94,7 +94,7 @@ static void tap(unsigned btn, uint32_t settle) { hl_tap(btn, settle); }
 /* The stack is exactly `n` deep with `top` on it and `below` beneath. */
 static int stack_is(int n, screen_t below, screen_t top)
 {
-    return g_scr_n == n && scr_cur() == top && g_scr[n - 2] == below;
+    return scr_depth() == n && scr_cur() == top && scr_at(n - 2) == below;
 }
 
 static int copy_disk(const char *src, const char *dst)
@@ -161,7 +161,7 @@ static int playing_song(const char *title)
 static void main_menu_idle(void)
 {
     CHECK("main: boots to the main menu, cursor on Music",
-          g_scr_n == 1 && scr_cur() == SCR_MENU && g_main_sel == MM_MUSIC &&
+          scr_depth() == 1 && scr_cur() == SCR_MENU && g_main_sel == MM_MUSIC &&
           selected("Music"));
     wheel(-3);
     CHECK("main: the wheel clamps at the top (Music)",
@@ -178,7 +178,7 @@ static void main_menu_idle(void)
           stack_is(2, SCR_MENU, SCR_PLAYLISTS));
     tap(HL_BTN_MENU, 500);
     CHECK("main: MENU comes back to the main menu, cursor on Playlists",
-          g_scr_n == 1 && scr_cur() == SCR_MENU && g_main_sel == MM_PLAYLISTS &&
+          scr_depth() == 1 && scr_cur() == SCR_MENU && g_main_sel == MM_PLAYLISTS &&
           selected("Playlists"));
 
     wheel(3);
@@ -187,11 +187,11 @@ static void main_menu_idle(void)
           stack_is(2, SCR_MENU, SCR_SETTINGS));
     tap(HL_BTN_MENU, 500);
     CHECK("main: MENU comes back, cursor on Settings",
-          g_scr_n == 1 && scr_cur() == SCR_MENU && g_main_sel == MM_SETTINGS &&
+          scr_depth() == 1 && scr_cur() == SCR_MENU && g_main_sel == MM_SETTINGS &&
           selected("Settings"));
     tap(HL_BTN_MENU, 500);
     CHECK("main: MENU on the root stays there, cursor unmoved",
-          g_scr_n == 1 && scr_cur() == SCR_MENU && g_main_sel == MM_SETTINGS);
+          scr_depth() == 1 && scr_cur() == SCR_MENU && g_main_sel == MM_SETTINGS);
 
     wheel(-4);
     CHECK("main: back up to Music", g_main_sel == MM_MUSIC);
@@ -363,7 +363,7 @@ static void queue(void)
           selected("Genres"));
     tap(HL_BTN_MENU, 500);
     CHECK("queue: MENU: the main menu, cursor on Music",
-          g_scr_n == 1 && scr_cur() == SCR_MENU && g_main_sel == MM_MUSIC &&
+          scr_depth() == 1 && scr_cur() == SCR_MENU && g_main_sel == MM_MUSIC &&
           selected("Music"));
 }
 
@@ -377,7 +377,7 @@ static void main_menu_playing(void)
           stack_is(2, SCR_MENU, SCR_NOWPLAYING) && playing_song("Long Two"));
     tap(HL_BTN_MENU, 500);
     CHECK("main: MENU comes back, cursor on Now Playing",
-          g_scr_n == 1 && scr_cur() == SCR_MENU && g_main_sel == MM_NOWPLAYING &&
+          scr_depth() == 1 && scr_cur() == SCR_MENU && g_main_sel == MM_NOWPLAYING &&
           selected("Now Playing"));
 }
 

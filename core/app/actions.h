@@ -41,7 +41,7 @@ typedef struct {
     int      scr;
     int      sub;        /* the screen's own sub-state (rowsel_sub)         */
     int      sel;        /* the row under the thumb at the down-edge        */
-    uint32_t epoch;      /* g_list_epoch: the list must not have been rebuilt */
+    uint32_t epoch;      /* list_epoch: the list must not have been rebuilt */
 } rowsel_t;
 
 extern rowsel_t g_rowsel;

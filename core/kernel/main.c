@@ -536,7 +536,7 @@ __attribute__((always_inline)) static inline void ui_boot(fat32_t *fs, ui_loop_t
         settings_touch();
         uart_puts("core: timesync mark not saved yet — retrying\n");
     }
-    g_scr_n = 0;
+    scr_reset();
     scr_push(SCR_MENU);
 
     L->dirty = 1;
@@ -705,16 +705,12 @@ _Noreturn static void run_ui(fat32_t *fs)
              * and gate the audio clocks; the next track's hal_audio_init does a
              * full pop-suppressed bring-up, so resume is clean. */
             hal_audio_close();
-            for (int i = 0; i < g_scr_n; i++) {
-                if (g_scr[i] == SCR_NOWPLAYING || g_scr[i] == SCR_QUEUE) {
-                    g_scr_n = i;
+            for (int i = 0; i < scr_depth(); i++) {
+                if (scr_at(i) == SCR_NOWPLAYING || scr_at(i) == SCR_QUEUE) {
+                    scr_truncate(i);
+                    if (i == 0) g_main_sel = 0;
                     break;
                 }
-            }
-            if (g_scr_n == 0) {
-                g_scr[0]   = SCR_MENU;
-                g_scr_n    = 1;
-                g_main_sel = 0;
             }
             L->dirty = 1;
         }
@@ -1412,7 +1408,7 @@ _Noreturn static void run_ui(fat32_t *fs)
         if (scr_cur() == SCR_BROWSER && g_dir_depth == 0) {
             uint32_t rows = albumlist_pump_chips(fs, g_locked, &L->last_chip);
             if (rows) {
-                g_lp.rows |= rows;
+                list_paint_mark_rows(rows);
                 L->dirty = 1;
             }
         }

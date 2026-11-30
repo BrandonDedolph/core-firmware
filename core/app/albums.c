@@ -669,7 +669,7 @@ static void browse_bind(uint32_t dir_clus)
  * depth 1 now — the album LIST is the index-driven g_albums. */
 void browse_load(fat32_t *fs, uint32_t dir_clus)
 {
-    g_list_epoch++;
+    list_epoch_bump();
     g_cur_dir  = dir_clus;
     g_browse_n = 0;
     g_art_clus = 0;                      /* re-captured by browse_collect below */

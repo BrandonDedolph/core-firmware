@@ -83,7 +83,7 @@ int          g_artists_n;
  * appear here at all. */
 static void build_artists(void)
 {
-    g_list_epoch++;
+    list_epoch_bump();
     g_artists_n = 0;
     for (int i = 0; i < g_albums_n; i++) {
         char artist[NAME_MAX + 1], album[NAME_MAX + 1];
@@ -128,7 +128,7 @@ static void build_artists(void)
  * artist_key so the "The "/case-insensitive grouping matches the Artists menu. */
 void albumview_build(const char *artist_filter)
 {
-    g_list_epoch++;
+    list_epoch_bump();
     g_albumview_n = 0;
     for (int i = 0; i < g_albums_n && g_albumview_n < LIB_MAX_ALBUMS; i++) {
         if (artist_filter && artist_filter[0]) {
@@ -162,8 +162,8 @@ int      g_folder_n;
  * folder_map_index() once the root walk is complete. folder_clus_h() used to
  * walk the whole map for EVERY record — on a full library ~3M hash compares
  * on the boot path, under the "Loading Library" bar. */
-uint16_t g_folder_hh[FOLDER_HASH_BUCKETS];
-uint16_t g_folder_hn[FOLDER_MAP_MAX];
+static uint16_t g_folder_hh[FOLDER_HASH_BUCKETS];
+static uint16_t g_folder_hn[FOLDER_MAP_MAX];
 static uint32_t g_idx_clus, g_idx_size;           /* CORELIB.IDX location        */
 
 /* Scan temporaries (kept off the browser's g_browse). */
@@ -211,8 +211,8 @@ static int16_t genre_intern(const char *g)
  * are built once the songs are all in, by lookup_build.
  * ------------------------------------------------------------------------- */
 
-uint16_t g_song_hh[SONG_HASH_BUCKETS];
-uint16_t g_song_hn[LIB_MAX_SONGS];
+static uint16_t g_song_hh[SONG_HASH_BUCKETS];
+static uint16_t g_song_hn[LIB_MAX_SONGS];
 static uint16_t g_album_hh[ALBUM_HASH_BUCKETS];
 static uint16_t g_album_hn[LIB_MAX_ALBUMS];
 
@@ -1061,7 +1061,7 @@ int  g_songview_kind;             /* RESUME_KIND_* of the current view */
 
 void songview_build(int genre, const char *artist)
 {
-    g_list_epoch++;
+    list_epoch_bump();
     g_songview_kind = resume_kind_of_view(genre, artist);
     copy_display_name(g_songview_artist, artist ? artist : "", 0 /*keep ext*/);
     g_songview_n = 0;
@@ -1078,3 +1078,15 @@ void songview_build(int genre, const char *artist)
     }
     g_song_sel = g_song_accum = 0;
 }
+
+/* The hash chains, for the modules that walk them (otg, playlists). */
+int song_chain_first(uint32_t file_hash)
+{
+    return g_song_hh[file_hash & (SONG_HASH_BUCKETS - 1)];
+}
+int song_chain_next(int i)            { return g_song_hn[i - 1]; }
+int folder_chain_first(uint32_t hash)
+{
+    return g_folder_hh[hash & (FOLDER_HASH_BUCKETS - 1)];
+}
+int folder_chain_next(int i)          { return g_folder_hn[i - 1]; }

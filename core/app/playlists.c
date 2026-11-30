@@ -83,7 +83,7 @@ static const char *playlists_base_dir(void)
  * it here. */
 void playlists_load(fat32_t *fs)
 {
-    g_list_epoch++;
+    list_epoch_bump();
     library_ensure(fs);                   /* sets g_lib_root_clus, binds songs */
     uint32_t dir = 0;
     /* hide_empty_slots = 1: the five On-The-Go slot files always exist (the
@@ -133,7 +133,7 @@ static int playlist_bind_row(const playlist_track_t *t)
         return -1;                        /* lossy name: no locator */
     }
     int pick = -1;
-    for (int i = g_song_hh[fh & (SONG_HASH_BUCKETS - 1)]; i; i = g_song_hn[i - 1]) {
+    for (int i = song_chain_first(fh); i; i = song_chain_next(i)) {
         const lib_song_t *s = &g_songs[i - 1];
         if (s->file_hash != fh || s->dir_clus != t->dir_clus) continue;
         if (s->file_clus != 0 && s->file_clus != t->clus) continue;
@@ -210,7 +210,7 @@ static int pl_index_lookup(void *ud, const char *path, playlist_track_t *t)
 
     uint32_t dir = 0;
     uint32_t dh = name_hash(folder);
-    for (int i = g_folder_hh[dh & (FOLDER_HASH_BUCKETS - 1)]; i; i = g_folder_hn[i - 1]) {
+    for (int i = folder_chain_first(dh); i; i = folder_chain_next(i)) {
         if (g_folder_map[i - 1].hash == dh &&
             name_eq_ci(g_folder_map[i - 1].name, folder)) {
             dir = g_folder_map[i - 1].clus;
@@ -228,7 +228,7 @@ static int pl_index_lookup(void *ud, const char *path, playlist_track_t *t)
     if (sl >= NAME_MAX) return 0;          /* the stored stem may be cut */
     uint32_t fh = name_hash(leaf);
     if (fh == 0) return 0;
-    for (int i = g_song_hh[fh & (SONG_HASH_BUCKETS - 1)]; i; i = g_song_hn[i - 1]) {
+    for (int i = song_chain_first(fh); i; i = song_chain_next(i)) {
         const lib_song_t *s = &g_songs[i - 1];
         if (s->file_hash != fh || s->dir_clus != dir || s->file_clus == 0) continue;
         if (s->fmt != (uint8_t)fmt || !name_eq_ci(s->file, stem)) continue;
@@ -281,7 +281,7 @@ static void pl_index_selfcheck(fat32_t *fs, int pi, int n)
  * playlist file that cannot be read leaves g_pl_err set and no rows. */
 void playlist_open(fat32_t *fs, int pi)
 {
-    g_list_epoch++;
+    list_epoch_bump();
     g_pl_open     = pi;
     g_pl_tracks_n = 0;
     g_pl_err      = 0;

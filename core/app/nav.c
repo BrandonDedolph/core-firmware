@@ -18,13 +18,35 @@
  * repaint two rows of a list that is no longer the one it last painted — the
  * screen identity and row count alone can coincide (two genres with the same
  * number of songs, reached faster than one throttled repaint window). */
-uint32_t g_list_epoch;
+static uint32_t g_list_epoch;
+
+uint32_t list_epoch(void)      { return g_list_epoch; }
+void     list_epoch_bump(void) { g_list_epoch++; }
 
 /* ---------------------------------------------------------------------------
  * Screen stack
  * ------------------------------------------------------------------------- */
-screen_t g_scr[SCR_STACK_MAX];
-int      g_scr_n;
+static screen_t g_scr[SCR_STACK_MAX];
+static int      g_scr_n;
+
+int      scr_depth(void)  { return g_scr_n; }
+screen_t scr_at(int i)    { return g_scr[i]; }
+int      scr_on_stack(screen_t s)
+{
+    for (int i = 0; i < g_scr_n; i++) {
+        if (g_scr[i] == s) return 1;
+    }
+    return 0;
+}
+void     scr_reset(void)  { g_scr_n = 0; }
+void     scr_truncate(int n)
+{
+    g_scr_n = n;
+    if (g_scr_n == 0) {
+        g_scr[0] = SCR_MENU;
+        g_scr_n  = 1;
+    }
+}
 
 /* Both ends of the stack forget the wheel gesture, which is what ui/wheel.h
  * has always said a screen change does. It matters more now than it read:

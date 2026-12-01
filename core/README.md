@@ -25,7 +25,7 @@ core/
 │   ├── bootscreen.c  boot / loading screen and its progress bars
 │   ├── clockui.c     local time, title-strip clock text, RTC re-anchor
 │   ├── persist.c     settings / event-log / On-The-Go commits (cfg_commit gate)
-│   ├── nav.c         the screen stack and g_list_epoch
+│   ├── nav.c         the screen stack and the list epoch
 │   ├── library.c     in-RAM library: CORELIB.IDX load or tag scan, lookups, views
 │   ├── battery_ui.c  battery sampling, DISKSAFE/SHUTOFF reactions, modals
 │   ├── playctx.c     queue building from library songs, queue context

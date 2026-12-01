@@ -315,11 +315,7 @@ void gesture_input_front(ui_loop_t *L, wheel_event_t *ev)
              * SELECT-hold leave it, and modals eat every press), so this
              * is insurance against a future screen that could sit above
              * it: a second Now Playing entry would make MENU look dead. */
-            int np_on_stack = 0;
-            for (int i = 0; i < g_scr_n; i++) {
-                if (g_scr[i] == SCR_NOWPLAYING) { np_on_stack = 1; break; }
-            }
-            if (!np_on_stack) {
+            if (!scr_on_stack(SCR_NOWPLAYING)) {
                 scr_push(SCR_NOWPLAYING);
                 L->np_first = 1;
                 L->dirty    = 1;
@@ -344,7 +340,7 @@ void gesture_row_select(ui_loop_t *L, fat32_t *fs)
                                          SEL_HOLD_US);
     if (g_rowsel.pending &&
         ((int)scr_cur() != g_rowsel.scr || g_locked ||
-         g_list_epoch != g_rowsel.epoch ||
+         list_epoch() != g_rowsel.epoch ||
          rowsel_sub() != g_rowsel.sub)) {
         /* The press no longer belongs to the row it started on: MENU
          * popped the screen, the list was rebuilt under it, or Hold

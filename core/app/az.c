@@ -80,7 +80,7 @@ static char screen_initial_raw(int row)
     }
 }
 
-/* The index, and the list it was built for. g_list_epoch already bumps on
+/* The index, and the list it was built for. list_epoch() already bumps on
  * every content rebuild and every push/pop, so this is one compare per call
  * in the common case and a single walk when the list underneath changes. */
 static letteridx_t g_letters;
@@ -97,13 +97,13 @@ static void letters_ensure(list_view_t *v)
     (void)list_view_current(v);
     int scr = (int)scr_cur();
     if (g_letters_for.scr   == scr        && g_letters_for.depth == g_dir_depth &&
-        g_letters_for.count == v->count   && g_letters_for.epoch == g_list_epoch) {
+        g_letters_for.count == v->count   && g_letters_for.epoch == list_epoch()) {
         return;
     }
     g_letters_for.scr   = scr;
     g_letters_for.depth = g_dir_depth;
     g_letters_for.count = v->count;
-    g_letters_for.epoch = g_list_epoch;
+    g_letters_for.epoch = list_epoch();
     (void)letteridx_build(&g_letters, v->count, screen_initial_raw);
 }
 

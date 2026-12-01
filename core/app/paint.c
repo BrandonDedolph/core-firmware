@@ -288,7 +288,9 @@ int list_view_current(list_view_t *v)
     return v->count > 0;
 }
 
-list_paint_t g_lp;
+static list_paint_t g_lp;
+
+void list_paint_mark_rows(uint32_t rows) { g_lp.rows |= rows; }
 
 static uint32_t chrome_key(void)
 {
@@ -320,7 +322,7 @@ void list_paint_note(void)
     g_lp.top     = ui_scroll_window(v.sel, v.count, v.visible);
     g_lp.right_w = v.right[0] ? text_width(v.right, FONT_SMALL) : 0;
     g_lp.chrome  = chrome_key();
-    g_lp.epoch   = g_list_epoch;
+    g_lp.epoch   = list_epoch();
     g_lp.rows    = 0;                     /* a full paint drew every row       */
 }
 
@@ -341,7 +343,7 @@ int list_repaint_partial(void)
     list_view_t v;
     if (!g_lp.valid || !list_view_current(&v)) return 0;
     if (g_lp.scr != (int)scr_cur() || g_lp.depth != g_dir_depth) return 0;
-    if (g_lp.epoch != g_list_epoch)                              return 0;
+    if (g_lp.epoch != list_epoch())                              return 0;
     if (g_lp.count != v.count || g_lp.chrome != chrome_key())    return 0;
     int moved = (v.sel != g_lp.sel);
     if (!moved && g_lp.rows == 0)                                return 0;

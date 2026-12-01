@@ -1,10 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
  * core/app/nav.h — the screen stack: which screen is up and the path back
- * to the main menu, plus g_list_epoch, the counter every list rebuild and
- * every stack move bumps. Moved verbatim out of kernel/main.c. g_scr and
- * g_scr_n are plain extern data: run_ui resets and truncates the stack
- * directly and search_play_song scans it.
+ * to the main menu, plus the list epoch, the counter every list rebuild and
+ * every stack move bumps. The stack and the counter are private to nav.c.
  */
 
 #ifndef CORE_APP_NAV_H
@@ -12,7 +10,11 @@
 
 #include <stdint.h>
 
-extern uint32_t g_list_epoch;
+/* The list epoch: bumped by every list rebuild and every stack move, compared
+ * by whatever caches something about a list (the partial repaint, the A-Z
+ * index, a pending row tap). */
+uint32_t list_epoch(void);
+void     list_epoch_bump(void);
 
 typedef enum { SCR_MENU, SCR_MUSIC, SCR_ARTISTS, SCR_SONGS, SCR_GENRES,
                SCR_PLAYLISTS, SCR_PLAYLIST, SCR_OTG, SCR_SEARCH,
@@ -31,8 +33,15 @@ typedef enum { SCR_MENU, SCR_MUSIC, SCR_ARTISTS, SCR_SONGS, SCR_GENRES,
  * on a list pushes NOWPLAYING where a SELECT would have, so the jump adds no
  * depth beyond the path above. */
 #define SCR_STACK_MAX 12
-extern screen_t g_scr[SCR_STACK_MAX];
-extern int      g_scr_n;
+
+/* Reading the stack: 0 is the bottom, scr_depth() - 1 the screen that is up. */
+int       scr_depth(void);
+screen_t  scr_at(int i);
+int       scr_on_stack(screen_t s);
+/* Empty it (boot; the caller pushes the root), or keep only the bottom `n`.
+ * Neither bumps the epoch; scr_truncate(0) leaves the main menu alone on it. */
+void      scr_reset(void);
+void      scr_truncate(int n);
 
 void      scr_push(screen_t s);
 void      scr_pop(void);

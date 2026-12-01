@@ -41,7 +41,7 @@
 #include "hl_screen.h"
 #include "player/player.h"
 #include "app/state.h"              /* g_lock_flash, g_settings             */
-#include "app/nav.h"                /* scr_cur, g_scr, g_scr_n              */
+#include "app/nav.h"                /* scr_cur, scr_at, scr_depth              */
 #include "app/lists.h"              /* g_music_sel, MU_*, g_queue_sel       */
 #include "app/library.h"            /* g_albums                             */
 #include "app/albums.h"             /* g_albumview, g_br_sel, g_dir_depth   */
@@ -80,7 +80,7 @@ static void wheel(int rows)
 static void tap(unsigned btn, uint32_t settle) { hl_tap(btn, settle); }
 static int top_is(screen_t below, screen_t top)
 {
-    return g_scr_n >= 2 && scr_cur() == top && g_scr[g_scr_n - 2] == below;
+    return scr_depth() >= 2 && scr_cur() == top && scr_at(scr_depth() - 2) == below;
 }
 static int pred_dark(void *a) { (void)a; return hl_stats().backlight == 0; }
 static int pred_dim(void *a)
@@ -123,7 +123,7 @@ static int load_ranges(const char *path)
 /* MENU taps down to the main menu, then SELECT: the Music menu. */
 static int to_music(void)
 {
-    for (int i = 0; i < 8 && g_scr_n > 1; i++) tap(HL_BTN_MENU, 400);
+    for (int i = 0; i < 8 && scr_depth() > 1; i++) tap(HL_BTN_MENU, 400);
     if (scr_cur() != SCR_MENU) return 0;
     tap(HL_BTN_SELECT, 500);
     return top_is(SCR_MENU, SCR_MUSIC);
@@ -162,8 +162,8 @@ static void transport(void)
      * list, and never a skip. */
     tap(HL_BTN_RIGHT, 1500);
     CHECK("transport: RIGHT from the list is Now Playing, pushed over it",
-          scr_cur() == SCR_NOWPLAYING && g_scr_n >= 2 &&
-          (int)g_scr[g_scr_n - 2] == below);
+          scr_cur() == SCR_NOWPLAYING && scr_depth() >= 2 &&
+          (int)scr_at(scr_depth() - 2) == below);
     CHECK("transport: ...and no skip", player_queue_current() == 0);
 
     tap(HL_BTN_RIGHT, 1500);
@@ -186,10 +186,10 @@ static void transport(void)
           player_queue_current() == 0 && elapsed() < 3 && playing());
 
     /* MENU held: its tap pops at the down-edge, the hold is home. */
-    CHECK("transport: three deep", g_scr_n >= 3 && scr_cur() == SCR_NOWPLAYING);
+    CHECK("transport: three deep", scr_depth() >= 3 && scr_cur() == SCR_NOWPLAYING);
     hl_press(HL_BTN_MENU, 1500);
     hl_run_ms(2000);
-    CHECK("transport: a MENU hold is the main menu", g_scr_n == 1 && scr_cur() == SCR_MENU);
+    CHECK("transport: a MENU hold is the main menu", scr_depth() == 1 && scr_cur() == SCR_MENU);
 }
 
 /* ---- select: Now Playing's SELECT and the scrubber ------------------------- */

@@ -7,7 +7,7 @@
  * have unit tests. What they never run is app/az.c's half: the per-screen
  * initial (screen_initial_raw: a title on Songs, the name past a leading
  * "The " on Artists), the index kept up to date with whatever list is up
- * (letters_ensure, keyed on screen, depth, row count AND g_list_epoch), the
+ * (letters_ensure, keyed on screen, depth, row count AND list_epoch()), the
  * letter the plate shows (list_sel_initial), the letter step the wheel is
  * handed (list_letter_step_idx), the plate itself (az_overlay_render) and the
  * clock the hold window runs on (wheel_clock). The stock headless disk has
@@ -38,7 +38,7 @@
  *            detent is one row again
  *   artists  the same on 48 rows, through H, J and to K: "The Kestrels"
  *   epoch    Soup's All Songs letter-stepped, then Stew's — same screen,
- *            depth and row count, so only g_list_epoch tells the index the
+ *            depth and row count, so only list_epoch() tells the index the
  *            CONTENTS changed: '#' on "(Stew Intro)", then B, C and D landing
  *            on Stew's heads (a stale Soup index shows 'A' and lands D on
  *            "Cc Stew 47")

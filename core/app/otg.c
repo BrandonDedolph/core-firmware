@@ -179,7 +179,7 @@ static int otg_bind_one(int i)
     uint32_t fh = g_otg.e[i].file_hash;
     uint32_t dc = folder_clus_h(g_otg.e[i].folder_hash, "");
     if (dc == 0 || fh == 0) return -1;
-    for (int k = g_song_hh[fh & (SONG_HASH_BUCKETS - 1)]; k; k = g_song_hn[k - 1]) {
+    for (int k = song_chain_first(fh); k; k = song_chain_next(k)) {
         const lib_song_t *s = &g_songs[k - 1];
         if (s->file_hash == fh && s->dir_clus == dc) return k - 1;
     }

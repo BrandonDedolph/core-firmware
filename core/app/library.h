@@ -129,12 +129,8 @@ extern int        g_genres_n;
 extern int        g_genre_count[LIB_MAX_GENRES];
 extern lib_folder_t g_folder_map[FOLDER_MAP_MAX];
 extern int      g_folder_n;
-extern uint16_t g_folder_hh[FOLDER_HASH_BUCKETS];
-extern uint16_t g_folder_hn[FOLDER_MAP_MAX];
 extern uint16_t   g_songview[LIB_MAX_SONGS];
 extern int        g_songview_n;
-extern uint16_t g_song_hh[SONG_HASH_BUCKETS];
-extern uint16_t g_song_hn[LIB_MAX_SONGS];
 extern int g_lib_retry_budget;
 extern uint32_t g_lib_root_clus;
 extern uint16_t g_sort_tmp[LIB_MAX_SONGS];
@@ -144,6 +140,13 @@ extern int  g_songview_kind;
 
 void albumview_build(const char *artist_filter);
 int album_by_clus(uint32_t dc);
+/* The hash chains: the first candidate for a hash, then the next one after
+ * `i`. Both are index + 1 with 0 = end, into g_songs / g_folder_map. A chain
+ * holds a whole BUCKET, so the caller still compares the hash itself. */
+int song_chain_first(uint32_t file_hash);
+int song_chain_next(int i);
+int folder_chain_first(uint32_t hash);
+int folder_chain_next(int i);
 uint32_t folder_clus_h(uint32_t hash, const char *name);
 int lib_readdir(fat32_t *fs, uint32_t clus, fat32_dir_cb cb, void *ud,
                        int *acc_n);

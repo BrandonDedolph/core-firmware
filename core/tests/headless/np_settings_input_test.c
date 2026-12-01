@@ -53,7 +53,7 @@
 #include "headless.h"
 #include "hl_screen.h"
 #include "player/player.h"          /* read-only, while the firmware is frozen */
-#include "app/nav.h"                /* scr_cur, g_scr, g_scr_n               */
+#include "app/nav.h"                /* scr_cur, scr_at, scr_depth               */
 #include "app/lists.h"              /* g_main_sel, g_music_sel, MM_*, MU_*   */
 #include "app/library.h"            /* g_songs, g_songview                   */
 #include "app/state.h"              /* g_settings, g_volume, g_settime       */
@@ -410,7 +410,7 @@ static void datetime_commit(void)
 static void open_now_playing(void)
 {
     tap(HL_BTN_MENU, 800);
-    CHECK("np: MENU leaves Settings", g_scr_n == 1 && scr_cur() == SCR_MENU);
+    CHECK("np: MENU leaves Settings", scr_depth() == 1 && scr_cur() == SCR_MENU);
     wheel(MM_MUSIC - g_main_sel);
     tap(HL_BTN_SELECT, 600);
     wheel(MU_SONGS - g_music_sel);

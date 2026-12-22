@@ -86,6 +86,14 @@ static void src_init(counting_src_t *m, decoder_source_t *s,
     s->userdata = m;
 }
 
+static int no_error(void *ud)  { (void)ud; return 0; }
+static int has_error(void *ud) { (void)ud; return 1; }
+static size_t fail_read(void *ud, void *buf, size_t n)
+{
+    (void)ud; (void)buf; (void)n;
+    return 0;
+}
+
 int main(void)
 {
     /* Deterministic pseudo-random reference (LCG — reproducible). */
@@ -262,6 +270,37 @@ int main(void)
             total += got;
         }
         check("pumped-drivethrough-exact", ok && total == LEN);
+    }
+
+    /* --- Test 7: a read past the end of the file is end-of-stream, not a
+     * disk error, and a seek back into the file reads on as normal. A read
+     * that FAILS is still an error. --- */
+    {
+        src_init(&cs, &inner, ref, LEN);
+        diskbuf_init(&db, &inner, buf, CAP, LOW, HIGH);
+        diskbuf_set_error_hook(&db, no_error, NULL);
+        diskbuf_as_source(&db, &db_src);
+
+        uint8_t tmp[64];
+        db_src.seek(db_src.userdata, LEN + 5000, DECODER_SEEK_SET);
+        check("past-end-reads-nothing",
+              db_src.read(db_src.userdata, tmp, sizeof tmp) == 0);
+        check("past-end-is-not-an-error", diskbuf_error(&db) == 0);
+        check("past-end-pump-reads-nothing", diskbuf_pump(&db, 8192u) == 0);
+
+        db_src.seek(db_src.userdata, LEN - 64, DECODER_SEEK_SET);
+        check("past-end-then-back-reads",
+              db_src.read(db_src.userdata, tmp, sizeof tmp) == sizeof tmp &&
+              memcmp(tmp, ref + LEN - 64, sizeof tmp) == 0);
+        db_src.seek(db_src.userdata, 1000, DECODER_SEEK_SET);
+        check("past-end-then-back-pumps", diskbuf_pump(&db, 8192u) > 0);
+
+        diskbuf_init(&db, &inner, buf, CAP, LOW, HIGH);
+        diskbuf_set_error_hook(&db, has_error, NULL);
+        inner.read = fail_read;
+        check("failed-read-reads-nothing",
+              db_src.read(db_src.userdata, tmp, sizeof tmp) == 0);
+        check("failed-read-is-an-error", diskbuf_error(&db) == 1);
     }
 
     printf("diskbuf_test: %s\n", g_fail ? "FAIL" : "OK");

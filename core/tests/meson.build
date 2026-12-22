@@ -258,6 +258,19 @@ if target == 'sim'
   )
   test('diskbuf', diskbuf_test, suite: 'unit')
 
+  # flac-seek-end: seeks across a FLAC through the player's real chain (dr_flac
+  # over read-ahead over diskbuf). The seek search probes past the end of the
+  # file; that must never latch diskbuf's disk error, which stops the queue.
+  flac_seek_end_test = executable(
+    'flac_seek_end_test',
+    sources: ['codecs/flac_seek_end_test.c', '../codecs/arena.c',
+              '../codecs/diskbuf.c', '../codecs/readahead.c'],
+    dependencies: [flac_dep],
+    include_directories: include_directories('../codecs', '../codecs/dr_flac'),
+    override_options: test_opts,
+  )
+  test('flac-seek-end', flac_seek_end_test, args: [vectors_dir], suite: 'unit')
+
   # text: the freestanding antialiased text renderer (core/ui/text.c) — the
   # SAME source the ARM build links into core.elf. Renders "Ag" into a small
   # RGB565 buffer over a known bg/ink and asserts width is positive+additive

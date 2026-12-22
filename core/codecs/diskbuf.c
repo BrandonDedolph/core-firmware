@@ -73,6 +73,15 @@ static uint32_t diskbuf_fetch(diskbuf_t *db, uint32_t want)
     }
 
     if (!inner_seek_to(db, db->wr)) {
+        /* A seek does no I/O here, so a refused one is not the disk failing:
+         * the position is past the end of the file. dr_flac's seek search
+         * probes there by design (its first range is the UNCOMPRESSED size)
+         * and narrows when the read comes back empty. Leaving eos clear made
+         * diskbuf_read latch `err` for that probe; the seek then succeeded,
+         * and the player stopped at the end of the track as if the disk had
+         * died instead of playing the next one. The seek that follows clears
+         * eos. */
+        db->eos = 1;
         return 0;
     }
     size_t n = db->inner->read(db->inner->userdata, db->buf + woff, want);
